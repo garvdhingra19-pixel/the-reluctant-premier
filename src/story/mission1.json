@@ -1,0 +1,90 @@
+{
+  "id": "mission1",
+  "title": "The Last Wish",
+  "start": "outside",
+  "initialStats": { "Trust": 45, "Integrity": 62, "Influence": 24, "PublicSupport": 12 },
+  "initialLoyalty": { "NJP-North": 40, "NJP-South": 40, "Allies-A": 35, "Allies-B": 35, "Allies-C": 35 },
+  "nodes": [
+    {
+      "id": "outside", "act": 1, "speaker": "Kabir Sanyal",
+      "text": "At 11:47, the Prime Minister sent everyone out but me. I left my economic brief on the windowsill. For the first time in six years as his principal advisor, he hadn’t asked me to bring figures.",
+      "background": "deathbed", "music": "deathbed", "portrait": "kabir", "expression": "neutral", "heartbeat": "steady", "transition": "iris",
+      "ticker": "Prime Minister Devrani cancels his morning address. The government has issued no statement.",
+      "next": "wake"
+    },
+    {
+      "id": "wake", "act": 1, "speaker": "Raghunath Devrani",
+      "text": "Kabir. Shut the door. Vikram’s men have been counting visitors all evening. They believe the number will tell them when to start counting votes.",
+      "background": "deathbed", "music": "deathbed", "portrait": "devrani", "expression": "weary", "heartbeat": "steady",
+      "next": "envelope"
+    },
+    {
+      "id": "envelope", "act": 1, "speaker": "Raghunath Devrani",
+      "text": "There’s an envelope under my hand. Take it. Keep it sealed until you’re somewhere you can hear yourself think. I need you to protect the Navodaya Janata Party, Kabir. Remember who we meant it to serve.",
+      "background": "deathbed", "music": "deathbed", "portrait": "devrani", "expression": "resolute", "heartbeat": "steady",
+      "instruction": "Choose a reply. Watch the four stats at the top change with your decisions.",
+      "choices": [
+        { "text": "Take it. I’ll protect what you built.", "effects": { "stats": { "Trust": 8, "Integrity": 3 }, "flags": { "envelope": true, "promise": "pledge" } }, "next": "pledge" },
+        { "text": "Take it. I can’t promise anything beyond that.", "effects": { "stats": { "Integrity": 8, "Trust": 2 }, "flags": { "envelope": true, "promise": "honest" } }, "next": "honest" },
+        { "text": "Take it. Who else knows about this?", "effects": { "stats": { "Influence": 8, "Trust": -3 }, "flags": { "envelope": true, "promise": "probe" } }, "next": "probe" }
+      ]
+    },
+    {
+      "id": "pledge", "act": 1, "speaker": "Raghunath Devrani",
+      "text": "Good. Keep that promise to the clerk who opens the doors every morning. He’ll still be here when everyone on my wall is a photograph.",
+      "background": "deathbed", "music": "deathbed", "portrait": "devrani", "expression": "weary", "heartbeat": "faltering", "next": "refusal"
+    },
+    {
+      "id": "honest", "act": 1, "speaker": "Raghunath Devrani",
+      "text": "There it is. I’ve had men swear loyalty before they even heard the question. You always did make me ask the whole thing.",
+      "background": "deathbed", "music": "deathbed", "portrait": "devrani", "expression": "weary", "heartbeat": "faltering", "next": "refusal"
+    },
+    {
+      "id": "probe", "act": 1, "speaker": "Raghunath Devrani",
+      "text": "The nurse saw me seal it. By tomorrow someone will offer her more than she’s made in ten years. Think of that before you decide who to trust.",
+      "background": "deathbed", "music": "deathbed", "portrait": "devrani", "expression": "weary", "heartbeat": "faltering", "next": "refusal"
+    },
+    {
+      "id": "refusal", "act": 1, "speaker": "Kabir Sanyal",
+      "text": "I’m an economist, sir. I’ll keep the envelope safe. But if you’re asking me to run for anything, my answer is no.",
+      "background": "deathbed", "music": "deathbed", "portrait": "kabir", "expression": "troubled", "heartbeat": "faltering", "next": "last"
+    },
+    {
+      "id": "last", "act": 1, "speaker": "Raghunath Devrani",
+      "text": "I know. Sit a little longer, will you? The rain has almost stopped.",
+      "background": "deathbed", "music": "deathbed", "portrait": "devrani", "expression": "weary", "heartbeat": "faltering", "next": "silence"
+    },
+    {
+      "id": "silence", "act": 1, "speaker": "Kabir Sanyal",
+      "text": "His fingers slipped from mine. The line on the monitor held steady. In the corridor beyond the door, a phone began to ring.",
+      "background": "deathbed", "portrait": "kabir", "expression": "troubled", "heartbeat": "flat", "shake": true,
+      "ticker": "Cabinet offices have been asked to remain open. Reporters are gathering outside the residence.",
+      "next": "press"
+    },
+    {
+      "id": "press", "act": 1, "speaker": "Meera Joshi",
+      "text": "Kabir, it’s Meera. Someone’s telling the press you were just named acting leader. Their statement goes out in seconds. What can I put on the record?",
+      "background": "deathbed", "portrait": "meera", "expression": "alert", "transition": "fade",
+      "ticker": "The press awaits confirmation of the Prime Minister’s condition. Succession rumors spread.",
+      "timeout": { "seconds": 20, "choice": 2 },
+      "choices": [
+        { "text": "Tell her Devrani has died. Say you’re staying out of politics.", "effects": { "stats": { "PublicSupport": 9, "Integrity": 4 }, "flags": { "press": "onRecord" } }, "next": "departure" },
+        { "text": "Ask who circulated the statement. Give her nothing on record.", "effects": { "stats": { "Influence": 7, "Trust": -2 }, "flags": { "press": "source" } }, "next": "departure" },
+        { "text": "Stay silent and let the family speak first.", "effects": { "stats": { "Trust": 4 }, "flags": { "press": "silence" } }, "next": "departure" }
+      ]
+    },
+    {
+      "id": "departure", "act": 1, "speaker": "Kabir Sanyal",
+      "text": "I turned my phone off. At the far end of the corridor, someone had opened the door to the study. I could hear two men talking inside.",
+      "background": "deathbed", "portrait": "kabir", "expression": "troubled",
+      "ticker": "The Prime Minister’s family confirms Raghunath Devrani has died at 84.",
+      "next": "act1-complete"
+    },
+    {
+      "id": "act1-complete", "act": 1, "speaker": "Kabir Sanyal", "text": "",
+      "background": "deathbed", "transition": "fade",
+      "ticker": "Devrani dies at 84. The Navodaya Alliance faces a leadership decision.",
+      "checkpoint": { "title": "Deathbed", "text": "You carry Devrani’s sealed envelope. Inside the study, the succession has already begun." }
+    }
+  ]
+}
