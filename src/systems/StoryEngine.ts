@@ -1,4 +1,4 @@
-import { statNames, type Choice, type Condition, type Effects, type Mission, type RunState, type StoryNode } from '../story/types';
+import { statNames, type Choice, type Condition, type Effects, type MiniGameProgress, type Mission, type RunState, type StoryNode } from '../story/types';
 
 const SAVE_KEY = 'reluctant-premier/save-v1';
 const clamp = (value: number) => Math.max(0, Math.min(100, value));
@@ -43,6 +43,9 @@ export class StoryEngine {
   }
   get mission(): Mission { return this.missions.get(this.state.missionId)!; }
   get current(): StoryNode { return this.nodes.get(this.state.missionId)!.get(this.state.nodeId)!; }
+  get bulletin() {
+    return this.current.ticker ?? this.state.bulletin ?? this.nodes.get(this.state.missionId)?.get(this.mission.start)?.ticker;
+  }
   get choices(): Choice[] { return (this.current.choices ?? []).filter(choice => this.matches(choice.conditions, this.state)); }
 
   start(missionId: string): StoryNode {
@@ -70,6 +73,12 @@ export class StoryEngine {
   choose(choice: Choice): StoryNode {
     if (!this.choices.includes(choice)) throw new Error('This choice is unavailable.');
     return this.move(choice.next, choice.effects);
+  }
+
+  saveMiniGameProgress(game: string, progress: MiniGameProgress) {
+    if (this.current.trigger?.game !== game) throw new Error(`Mini-game is not active: ${game}`);
+    const run = { ...this.state, miniGame: { ...progress } };
+    this.persist(run);
   }
 
   finishMiniGame(game: string, effects: Effects): StoryNode {
@@ -102,9 +111,15 @@ export class StoryEngine {
     }
     if (!node) throw new Error(`No reachable node from ${destination}`);
     run.nodeId = node.id;
+    delete run.miniGame;
+    if (node.ticker !== undefined) run.bulletin = node.ticker;
+    this.persist(run);
+    return node;
+  }
+
+  private persist(run: RunState) {
     this.run = run;
     try { this.storage?.setItem(SAVE_KEY, JSON.stringify(run)); } catch { /* In-memory play remains available. */ }
-    return node;
   }
 
   private matches(conditions: Condition[] | undefined, run: Readonly<RunState>): boolean {
@@ -128,6 +143,15 @@ export class StoryEngine {
           !run.flags || typeof run.flags !== 'object' || Array.isArray(run.flags) ||
           !Object.values(run.flags).every(flag =>
             ['string', 'boolean'].includes(typeof flag) || (typeof flag === 'number' && Number.isFinite(flag)))) return;
+      const bulletin = run.bulletin;
+      if (typeof bulletin !== 'string' && (!bulletin || typeof bulletin.text !== 'string')) {
+        delete run.bulletin;
+      }
+      const progress = run.miniGame;
+      if (progress && (!this.nodes.get(run.missionId)?.get(run.nodeId)?.trigger ||
+          typeof progress !== 'object' || Array.isArray(progress))) {
+        delete run.miniGame;
+      }
       return run;
     } catch { return undefined; }
   }

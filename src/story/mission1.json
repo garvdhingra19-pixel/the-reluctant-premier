@@ -4,6 +4,15 @@
   "start": "outside",
   "initialStats": { "Trust": 45, "Integrity": 62, "Influence": 24, "PublicSupport": 12 },
   "initialLoyalty": { "NJP-North": 40, "NJP-South": 40, "Allies-A": 35, "Allies-B": 35, "Allies-C": 35 },
+  "endingRecap": [
+    { "label": "Seats pledged", "flag": "floorSeats", "suffix": " / 543" },
+    { "label": "Coalition backers", "flag": "floorBackers" },
+    { "label": "Documents recovered", "flag": "evidenceCount", "suffix": " / 6" },
+    { "label": "Reddiar’s bloc", "flag": "sudhakarBacked", "labels": { "true": "Backed Kabir", "false": "Withheld its votes" } },
+    { "label": "Disclosure", "flag": "leakMode", "labels": { "withheld": "Withheld", "focused": "Vikram only", "full": "Full packet", "selective": "Selected party evidence" } },
+    { "label": "Madhavi’s offer", "flag": "madhaviDeal", "labels": { "accept": "Accepted", "decline": "Declined", "playAlong": "Played along" } },
+    { "label": "Private floor concessions", "flag": "floorConcessions" }
+  ],
   "nodes": [
     {
       "id": "outside", "act": 1, "speaker": "Kabir Sanyal",
@@ -57,7 +66,7 @@
     {
       "id": "silence", "act": 1, "speaker": "Kabir Sanyal",
       "text": "His fingers slipped from mine. The line on the monitor held steady. In the corridor beyond the door, a phone began to ring.",
-      "background": "deathbed", "portrait": "kabir", "expression": "troubled", "heartbeat": "flat", "shake": true,
+      "background": "deathbed", "portrait": "kabir", "expression": "troubled", "heartbeat": "flat", "shake": true, "cue": "flatline",
       "ticker": "Cabinet offices have been asked to remain open. Reporters are gathering outside the residence.",
       "next": "press"
     },
@@ -77,14 +86,228 @@
       "id": "departure", "act": 1, "speaker": "Kabir Sanyal",
       "text": "I turned my phone off. At the far end of the corridor, someone had opened the door to the study. I could hear two men talking inside.",
       "background": "deathbed", "portrait": "kabir", "expression": "troubled",
-      "ticker": "The Prime Minister’s family confirms Raghunath Devrani has died at 84.",
+      "ticker": { "text": "The Prime Minister’s family confirms Raghunath Devrani has died at 84.", "breaking": true },
       "next": "act1-complete"
     },
     {
       "id": "act1-complete", "act": 1, "speaker": "Kabir Sanyal", "text": "",
       "background": "deathbed", "transition": "fade",
-      "ticker": "Devrani dies at 84. The Navodaya Alliance faces a leadership decision.",
-      "checkpoint": { "title": "Deathbed", "text": "You carry Devrani’s sealed envelope. Inside the study, the succession has already begun." }
+      "ticker": { "text": "Devrani dies at 84. The Navodaya Alliance faces a leadership decision.", "breaking": true },
+      "checkpoint": { "title": "Deathbed", "text": "You carry Devrani’s sealed envelope. Inside the study, the succession has already begun.", "next": "study-approach" }
+    },
+    {
+      "id": "study-approach", "act": 2, "speaker": "Kabir Sanyal",
+      "text": "I should have gone home. Then I heard Madhavi’s name through the study door. I stopped in the dark between two wall lamps.",
+      "background": "corridor", "portrait": "kabir", "expression": "troubled", "transition": "iris", "music": "deathbed",
+      "ticker": "Navodaya Alliance leaders have been called to Rajnagar as the cabinet meets behind closed doors.",
+      "next": "plot-vikram"
+    },
+    {
+      "id": "plot-vikram", "act": 2, "speaker": "Vikram Singhal",
+      "text": "Give the auditors the copy with Madhavi’s initials. They’ll ask why the Finance Minister moved the money without authorization. By the time anyone asks who stamped the original, she’ll have resigned.",
+      "background": "corridor", "portrait": "vikram", "expression": "cold", "music": "deathbed", "next": "plot-bhairav"
+    },
+    {
+      "id": "plot-bhairav", "act": 2, "speaker": "Bhairav Chauhan",
+      "text": "She has half my party committee on her telephone list. Find me a reason for them to stop answering. Then I can give you a leadership vote.",
+      "background": "corridor", "portrait": "bhairav", "expression": "calculating", "music": "deathbed", "next": "plot-audit"
+    },
+    {
+      "id": "plot-audit", "act": 2, "speaker": "Vikram Singhal",
+      "text": "She’ll hear about it when the wire runs the audit. Devrani’s clerk left the originals in this room. I’ll send someone back for them after the last guard makes his round.",
+      "background": "corridor", "portrait": "vikram", "expression": "cold", "music": "deathbed", "next": "study-enter"
+    },
+    {
+      "id": "study-enter", "act": 2, "speaker": "Kabir Sanyal",
+      "text": "Their footsteps receded. I knew how Devrani filed what he wanted people to see. For anything he meant to keep, you had to look around the room.",
+      "background": "study", "portrait": "kabir", "expression": "troubled", "transition": "fade", "music": "deathbed", "next": "evidence-hunt"
+    },
+    {
+      "id": "evidence-hunt", "act": 2, "speaker": "Kabir Sanyal", "text": "",
+      "background": "study", "music": "deathbed",
+      "trigger": { "game": "EvidenceHunt", "next": "meera-empty" }
+    },
+    {
+      "id": "meera-empty", "act": 2, "speaker": "Meera Joshi",
+      "text": "What you overheard gives me somewhere to start. Without a copy I can verify, it stays off the wire. I’ll find out who received the order.",
+      "background": "corridor", "portrait": "meera", "expression": "alert", "transition": "fade",
+      "conditions": [{ "flag": "evidenceCount", "equals": 0 }], "otherwise": "meera-contact", "next": "the-leak"
+    },
+    {
+      "id": "meera-contact", "act": 2, "speaker": "Meera Joshi",
+      "text": "Send me copies of the originals you want on record. I’ll check names and dates before I publish. If I name the party officers, their phones will start ringing before yours does.",
+      "background": "corridor", "portrait": "meera", "expression": "alert", "transition": "fade", "next": "the-leak"
+    },
+    {
+      "id": "the-leak", "act": 2, "speaker": "Meera Joshi", "text": "",
+      "background": "corridor",
+      "trigger": { "game": "TheLeak", "next": "leak-full" }
+    },
+    {
+      "id": "leak-full", "act": 2, "speaker": "Meera Joshi",
+      "text": "My editor has cleared the documents we could corroborate. The packet ties party officers to the story. Someone from the party office has already called about my accreditation.",
+      "background": "corridor", "portrait": "meera", "expression": "alert",
+      "conditions": [{ "flag": "leakMode", "equals": "full" }], "otherwise": "leak-focused",
+      "ticker": { "text": "Documents reviewed by Rajnagar Wire link Navodaya Janata Party officers to the disputed audit.", "breaking": true },
+      "next": "madhavi-arrives"
+    },
+    {
+      "id": "leak-focused", "act": 2, "speaker": "Meera Joshi",
+      "text": "We’ve put questions to the Home Ministry. The file points back to Vikram’s office. I’m keeping the story on the paper trail we can prove.",
+      "background": "corridor", "portrait": "meera", "expression": "alert",
+      "conditions": [{ "flag": "leakMode", "equals": "focused" }], "otherwise": "leak-selective",
+      "ticker": { "text": "Rajnagar Wire traces disputed finance records back to the Home Ministry.", "breaking": true },
+      "next": "madhavi-arrives"
+    },
+    {
+      "id": "leak-selective", "act": 2, "speaker": "Meera Joshi",
+      "text": "We’re reporting the party link we verified. There are gaps in what you sent. The party office says we’re missing context, and I’ve asked them to supply it.",
+      "background": "corridor", "portrait": "meera", "expression": "alert",
+      "conditions": [{ "flag": "leakMode", "equals": "selective" }], "otherwise": "leak-withheld",
+      "ticker": { "text": "Navodaya Janata Party officials dispute a report about their role in the audit.", "breaking": true },
+      "next": "madhavi-arrives"
+    },
+    {
+      "id": "leak-withheld", "act": 2, "speaker": "Meera Joshi",
+      "text": "I’ll keep digging. Until I have a document I can stand behind, there’s nothing I can put on the wire.",
+      "background": "corridor", "portrait": "meera", "expression": "alert",
+      "ticker": "Prajatantra Manch calls for the disputed audit to be presented to the Jan Sabha.",
+      "next": "madhavi-arrives"
+    },
+    {
+      "id": "madhavi-arrives", "act": 2, "speaker": "Madhavi Rao",
+      "text": "My staff spent the last hour calling people who used to answer on the first ring. You’re still standing in this corridor. I thought I’d talk to the person who hadn’t come looking for me.",
+      "background": "corridor", "portrait": "madhavi", "expression": "composed", "next": "madhavi-price"
+    },
+    {
+      "id": "madhavi-price", "act": 2, "speaker": "Madhavi Rao",
+      "text": "Back me when the alliance meets tomorrow. I’ll give you the Budget Council chair and the votes to get your reforms through. I can put it in writing before you leave.",
+      "background": "corridor", "portrait": "madhavi", "expression": "composed",
+      "choices": [
+        { "text": "Accept her offer. The council seat will give you leverage.", "effects": { "stats": { "Influence": 14, "Integrity": -12, "Trust": -4 }, "loyalty": { "NJP-South": 9 }, "flags": { "madhaviDeal": "accept" } }, "next": "madhavi-accept" },
+        { "text": "Decline. You can defend the truth without owing her a vote.", "effects": { "stats": { "Integrity": 9, "Trust": 4, "Influence": -3 }, "flags": { "madhaviDeal": "decline" } }, "next": "madhavi-decline" },
+        { "text": "Play along. Ask which members she can bring to the table.", "effects": { "stats": { "Influence": 9, "Integrity": -5 }, "loyalty": { "NJP-South": 4 }, "flags": { "madhaviDeal": "playAlong" } }, "next": "madhavi-play-along" }
+      ]
+    },
+    {
+      "id": "madhavi-accept", "act": 2, "speaker": "Madhavi Rao",
+      "text": "I’ll have the letter in your hands by dawn. When they ask how we know each other, tell them I read your paper on municipal debt. I actually did.",
+      "background": "corridor", "portrait": "madhavi", "expression": "composed", "next": "letter-alone"
+    },
+    {
+      "id": "madhavi-decline", "act": 2, "speaker": "Madhavi Rao",
+      "text": "Very well. When they ask who your people are, you should have an answer ready. Tomorrow they’ll ask before they ask what you believe.",
+      "background": "corridor", "portrait": "madhavi", "expression": "composed", "next": "letter-alone"
+    },
+    {
+      "id": "madhavi-play-along", "act": 2, "speaker": "Madhavi Rao",
+      "text": "Most of NJP-South, if I can get their convenor in the room. I’ll take your question as interest, Kabir. You can tell me tomorrow whether I was mistaken.",
+      "background": "corridor", "portrait": "madhavi", "expression": "composed", "next": "letter-alone"
+    },
+    {
+      "id": "letter-alone", "act": 2, "speaker": "Kabir Sanyal",
+      "text": "I went back into the study after the guard moved on. The envelope had softened in my coat pocket. I slit it open with the little brass knife Devrani used for his morning post.",
+      "background": "study", "portrait": "kabir", "expression": "troubled", "transition": "fade", "music": "deathbed", "next": "letter-read"
+    },
+    {
+      "id": "letter-read", "act": 2, "speaker": "Raghunath Devrani · in his letter",
+      "text": "Kabir, of all the people who sat across from me, only you never asked for anything. You asked me to read the numbers again. If they ask you to stand, make them read the numbers too. I should have listened to you more often.",
+      "background": "study", "portrait": "devrani", "expression": "resolute", "music": "deathbed", "next": "floor-summons"
+    },
+    {
+      "id": "floor-summons", "act": 2, "speaker": "Kabir Sanyal",
+      "text": "I folded the letter along the crease. A message from Bhairav lit my phone. The caucus was assembling at the Lok Mandir. He wanted me there before anyone started counting.",
+      "background": "study", "portrait": "kabir", "expression": "troubled",
+      "ticker": "Navodaya Alliance leaders will meet at the Lok Mandir before the Jan Sabha convenes.",
+      "next": "act2-complete"
+    },
+    {
+      "id": "act2-complete", "act": 2, "speaker": "Kabir Sanyal", "text": "",
+      "background": "study", "transition": "fade",
+      "checkpoint": {
+        "title": "The Vultures",
+        "next": "floor-arrival",
+        "text": "Devrani’s letter is in your pocket. By morning, the alliance will want to know who can command the floor.",
+        "recap": [
+          { "label": "Documents recovered", "flag": "evidenceCount", "suffix": " / 6" },
+          { "label": "Disclosure", "flag": "leakMode", "labels": { "withheld": "Withheld", "focused": "Vikram only", "full": "Full packet", "selective": "Selected party evidence" } },
+          { "label": "Madhavi’s offer", "flag": "madhaviDeal", "labels": { "accept": "Accepted", "decline": "Declined", "playAlong": "Played along" } }
+        ]
+      }
+    },
+    {
+      "id": "floor-arrival", "act": 3, "speaker": "Kabir Sanyal",
+      "text": "The Jan Sabha chamber was open, but nobody had taken a seat. The members were in side rooms, counting one another. Devrani’s letter was still in my pocket.",
+      "background": "chamber", "portrait": "kabir", "expression": "troubled", "transition": "iris", "music": "deathbed",
+      "ticker": "The Jan Sabha will convene today as the Navodaya Alliance looks for a successor to Devrani.",
+      "next": "floor-invitation"
+    },
+    {
+      "id": "floor-invitation", "act": 3, "speaker": "Bhairav Chauhan",
+      "text": "Vikram has his people. Madhavi has hers. Neither can command the house. Talk to the five blocs, Kabir. If you can bring me 272 names, I’ll put yours before the alliance.",
+      "background": "chamber", "portrait": "bhairav", "expression": "calculating", "music": "deathbed", "next": "floor-answer"
+    },
+    {
+      "id": "floor-answer", "act": 3, "speaker": "Kabir Sanyal",
+      "text": "Last night I told Devrani I wouldn’t run. I had meant it. I’d also heard what the men waiting to replace him planned to do. I asked Bhairav for a room with five chairs.",
+      "background": "chamber", "portrait": "kabir", "expression": "neutral", "music": "deathbed", "next": "vote-math"
+    },
+    {
+      "id": "vote-math", "act": 3, "speaker": "Kabir Sanyal", "text": "",
+      "background": "chamber", "music": "deathbed",
+      "trigger": { "game": "VoteMath", "next": "floor-announcement" }
+    },
+    {
+      "id": "floor-announcement", "act": 3, "speaker": "Bhairav Chauhan",
+      "text": "The signed commitments give us a majority in the Jan Sabha. The Navodaya Alliance will put forward Kabir Sanyal as its compromise candidate for Prime Minister.",
+      "background": "chamber", "portrait": "bhairav", "expression": "calculating", "transition": "fade",
+      "ticker": { "text": "Navodaya Alliance names Kabir Sanyal as its candidate after confirming a Jan Sabha majority.", "breaking": true },
+      "next": "oath-hall"
+    },
+    {
+      "id": "oath-hall", "act": 3, "speaker": "Kabir Sanyal",
+      "text": "By the time I reached the ceremonial hall, the photographers were packed against the doors. An aide asked me to set aside my things. I kept the letter in my pocket.",
+      "background": "oath", "portrait": "kabir", "expression": "neutral", "transition": "iris", "cameraFlashes": true, "music": "menu",
+      "next": "oath-president"
+    },
+    {
+      "id": "oath-president", "act": 3, "speaker": "President Anila Varman",
+      "text": "Mr. Sanyal, this office answers to the Constitution and to the people of Veradesh. Place your hand on the register. When you are ready, take the oath.",
+      "background": "oath", "portrait": "varman", "expression": "solemn", "music": "menu", "next": "oath-kabir"
+    },
+    {
+      "id": "oath-kabir", "act": 3, "speaker": "Kabir Sanyal",
+      "text": "I, Kabir Sanyal, solemnly affirm that I will uphold the Constitution of Veradesh, serve its people faithfully, and answer to the Jan Sabha for the powers entrusted to this office.",
+      "background": "oath", "portrait": "kabir", "expression": "neutral", "cameraFlashes": true, "music": "menu",
+      "ticker": { "text": "Kabir Sanyal takes the oath as Prime Minister of Veradesh.", "breaking": true },
+      "next": "oath-record"
+    },
+    {
+      "id": "oath-record", "act": 3, "speaker": "President Anila Varman",
+      "text": "The oath is entered into the record. The house will expect you on its floor tomorrow, Prime Minister.",
+      "background": "oath", "portrait": "varman", "expression": "solemn", "music": "menu", "next": "vikram-cliffhanger"
+    },
+    {
+      "id": "vikram-cliffhanger", "act": 3, "speaker": "Vikram Singhal",
+      "text": "Congratulations, Prime Minister. Devrani kept a second envelope.",
+      "background": "oath", "portrait": "vikram", "expression": "cold", "shake": true, "next": "ending-idealist"
+    },
+    {
+      "id": "ending-idealist", "act": 3, "speaker": "Kabir Sanyal", "text": "",
+      "background": "oath", "transition": "fade", "music": "menu",
+      "conditions": [{ "flag": "premierEnding", "equals": "idealist" }], "otherwise": "ending-pragmatist",
+      "ending": { "title": "Idealist", "text": "You leave the oath hall with a majority and a promise people can check. Your first instruction is to put the coalition agreement on the public record." }
+    },
+    {
+      "id": "ending-pragmatist", "act": 3, "speaker": "Kabir Sanyal", "text": "",
+      "background": "oath", "transition": "fade", "music": "menu",
+      "conditions": [{ "flag": "premierEnding", "equals": "pragmatist" }], "otherwise": "ending-strongman",
+      "ending": { "title": "Pragmatist", "text": "You enter office knowing exactly who delivered the majority and what they want for it. Before your first briefing, the coalition’s negotiators send their calendars." }
+    },
+    {
+      "id": "ending-strongman", "act": 3, "speaker": "Kabir Sanyal", "text": "",
+      "background": "oath", "transition": "fade", "music": "menu",
+      "ending": { "title": "Reluctant Strongman", "text": "Every bloc that brought you here believes it can claim you. You ask the clerk to send every demand to your desk. For tonight, the people who made the government will have to wait outside it." }
     }
   ]
 }

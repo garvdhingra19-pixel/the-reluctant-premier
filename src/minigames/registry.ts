@@ -1,4 +1,11 @@
 import type { Scene } from 'phaser';
+import { EvidenceHunt, evidenceHuntKey } from './EvidenceHunt';
+import { LeakScene, leakSceneKey } from './LeakScene';
+import { VoteMathScene, voteMathKey } from './VoteMathScene';
 
-// Register each future mini-game by the same key used by its JSON trigger.
-export const miniGames = new Map<string, new () => Scene>();
+// Scene keys are the values used by JSON mini-game triggers.
+export const miniGames = new Map<string, new () => Scene>([
+  [evidenceHuntKey, EvidenceHunt],
+  [leakSceneKey, LeakScene],
+  [voteMathKey, VoteMathScene]
+]);

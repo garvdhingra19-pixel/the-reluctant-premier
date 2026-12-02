@@ -1,6 +1,8 @@
 import Phaser from 'phaser';
+import { newsTicker } from '../ui/NewsTicker';
+import { statsHUD } from '../ui/StatsHUD';
 import { PresentationScene } from './PresentationScene';
-import { button, element, interfaceRoot, masthead, settings, settingsButton, statsHUD, ticker } from '../ui/Interface';
+import { button, element, interfaceRoot, masthead, settings, settingsButton } from '../ui/Interface';
 import type { Choice, Effects, Stats, StoryNode } from '../story/types';
 import { miniGames } from '../minigames/registry';
 
@@ -13,7 +15,7 @@ export class StoryScene extends PresentationScene {
   private instruction!: HTMLElement;
   private announcement!: HTMLElement;
   private timer!: HTMLElement;
-  private wire!: HTMLElement;
+  private wire!: ReturnType<typeof newsTicker>;
   private dialog!: HTMLDialogElement;
   private hud!: ReturnType<typeof statsHUD>;
   private characters: string[] = [];
@@ -25,13 +27,13 @@ export class StoryScene extends PresentationScene {
 
   constructor() { super('StoryScene'); }
 
-  create() {
+  create(data?: { previousStats?: Stats }) {
     this.auto = false;
     this.skip = false;
     this.placeStage(this.engine.current.background);
     const screen = element('section', 'screen story');
     const bar = masthead();
-    this.hud = statsHUD(this.engine.state.stats);
+    this.hud = statsHUD(data?.previousStats ?? this.engine.state.stats);
     this.dialog = settings(this.audio);
     const right = element('div', 'story-controls');
     const menu = button('Menu', 'quiet-button', () => this.scene.start('MainMenu'));
@@ -46,7 +48,7 @@ export class StoryScene extends PresentationScene {
     const controls = element('div', 'dialogue-controls');
     const auto = button('Auto', 'toggle', () => {
       this.auto = !this.auto;
-      this.elapsed = 0;
+      if (this.finished && !this.node.timeout) this.elapsed = 0;
       auto.setAttribute('aria-pressed', String(this.auto));
     });
     const skip = button('Skip typing', 'toggle', () => {
@@ -70,10 +72,8 @@ export class StoryScene extends PresentationScene {
     this.options = element('div', 'choices');
     this.timer = element('p', 'timer');
     card.append(heading, this.dialogue, this.announcement, this.instruction, this.options, this.timer, this.prompt);
-    const mission = this.engine.mission;
-    const wire = ticker(mission.nodes.find(node => node.id === mission.start)?.ticker ?? '');
-    this.wire = wire.querySelector('.ticker-headline')!;
-    screen.append(bar, position, card, wire, this.dialog);
+    this.wire = newsTicker(this.engine.bulletin);
+    screen.append(bar, position, card, this.wire.bar, this.dialog);
     interfaceRoot().append(screen);
     this.setNode(this.engine.current);
 
@@ -115,7 +115,7 @@ export class StoryScene extends PresentationScene {
     }
   }
 
-  private setNode(node: StoryNode, previous?: Stats) {
+  private setNode(node: StoryNode) {
     this.node = node;
     if (node.checkpoint || node.ending) {
       this.scene.start(node.ending ? 'EndingScene' : 'MissionSummary');
@@ -126,21 +126,23 @@ export class StoryScene extends PresentationScene {
       if (!miniGames.has(trigger.game)) throw new Error(`Mini-game is unregistered: ${trigger.game}`);
       this.scene.start(trigger.game, {
         complete: (effects: Effects) => {
+          const previousStats = this.engine.state.stats;
           this.engine.finishMiniGame(trigger.game, effects);
-          this.game.scene.start('StoryScene');
           this.game.scene.stop(trigger.game);
+          this.game.scene.start('StoryScene', { previousStats });
         }
       });
       return;
     }
-    this.hud.update(this.engine.state.stats, previous);
+    this.hud.update(this.engine.state.stats);
     this.stage.background(node.background);
     this.stage.character(node.portrait, node.expression);
     this.stage.heartbeat(node.heartbeat);
     this.stage.transition(node.transition, node.shake);
     this.audio.music(node.music);
-    if (node.shake) this.audio.cue('flatline');
-    if (node.ticker) this.wire.textContent = node.ticker;
+    this.stage.cameraFlashes(node.cameraFlashes);
+    if (node.cue) this.audio.cue(node.cue);
+    this.wire.update(this.engine.bulletin);
     this.speaker.textContent = node.speaker;
     this.characters = Array.from(node.text);
     this.dialogue.textContent = '';
@@ -190,8 +192,7 @@ export class StoryScene extends PresentationScene {
 
   private select(choice: Choice) {
     if (!this.finished || !this.engine.choices.includes(choice)) return;
-    const previous = this.engine.state.stats;
     this.audio.cue('choice');
-    this.setNode(this.engine.choose(choice), previous);
+    this.setNode(this.engine.choose(choice));
   }
 }

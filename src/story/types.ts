@@ -2,6 +2,8 @@ export const statNames = ['Trust', 'Integrity', 'Influence', 'PublicSupport'] as
 export type Stat = typeof statNames[number];
 export type Stats = Record<Stat, number>;
 export type Scalar = string | number | boolean;
+export type MiniGameProgress = Record<string, Scalar>;
+export type Bulletin = string | { text: string; breaking?: boolean };
 
 export type Condition =
   | { stat: Stat; min: number }
@@ -21,6 +23,13 @@ export interface Choice {
   next: string;
 }
 
+interface RecapField {
+  label: string;
+  flag: string;
+  labels?: Record<string, string>;
+  suffix?: string;
+}
+
 export interface StoryNode {
   id: string;
   act: number;
@@ -30,9 +39,11 @@ export interface StoryNode {
   music?: string;
   portrait?: string;
   expression?: string;
-  ticker?: string;
+  ticker?: Bulletin;
   heartbeat?: 'steady' | 'faltering' | 'flat';
   shake?: boolean;
+  cue?: string;
+  cameraFlashes?: boolean;
   transition?: 'iris' | 'fade';
   choices?: Choice[];
   instruction?: string;
@@ -41,7 +52,12 @@ export interface StoryNode {
   otherwise?: string;
   timeout?: { seconds: number; choice: number };
   trigger?: { game: string; next: string };
-  checkpoint?: { title: string; text: string; next?: string };
+  checkpoint?: {
+    title: string;
+    text: string;
+    next?: string;
+    recap?: RecapField[];
+  };
   ending?: { title: string; text: string };
 }
 
@@ -52,6 +68,7 @@ export interface Mission {
   initialStats: Stats;
   initialLoyalty: Record<string, number>;
   nodes: StoryNode[];
+  endingRecap?: RecapField[];
 }
 
 export interface RunState {
@@ -60,4 +77,6 @@ export interface RunState {
   stats: Stats;
   loyalty: Record<string, number>;
   flags: Record<string, Scalar>;
+  bulletin?: Bulletin;
+  miniGame?: MiniGameProgress;
 }

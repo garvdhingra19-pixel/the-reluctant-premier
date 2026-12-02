@@ -1,7 +1,4 @@
-import { statNames, type Stats } from '../story/types';
 import type { AudioManager } from '../systems/AudioManager';
-
-export const labelFor = { Trust: 'Trust', Integrity: 'Integrity', Influence: 'Influence', PublicSupport: 'Public support' };
 
 export function element<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = ''): HTMLElementTagNameMap[K] {
   const item = document.createElement(tag);
@@ -23,52 +20,12 @@ export function interfaceRoot() {
   return root;
 }
 
-export function ticker(text: string) {
-  const bar = element('div', 'ticker');
-  bar.append(element('span', 'ticker-source', 'RAJNAGAR WIRE'), element('span', 'ticker-headline', text));
-  bar.lastElementChild?.setAttribute('role', 'status');
-  return bar;
-}
-
 export function masthead() {
   const bar = element('header', 'masthead');
   const brand = element('div', 'brand');
   brand.append(element('span', 'seal', '◆'), element('span', 'brand-name', 'VERADESH'));
   bar.append(brand);
   return bar;
-}
-
-export function statsHUD(stats: Stats) {
-  const group = element('section', 'stats');
-  group.setAttribute('aria-label', 'Player stats');
-  const items = statNames.map(name => {
-    const box = element('div', 'stat');
-    const row = element('div', 'stat-row');
-    const number = element('span', 'stat-number');
-    row.append(element('span', '', labelFor[name]), number);
-    const track = element('div', 'stat-track');
-    const fill = element('div', 'stat-fill');
-    track.append(fill);
-    box.append(row, track);
-    group.append(box);
-    return { box, number, fill, name };
-  });
-  const update = (values: Stats, previous?: Stats) => {
-    for (const { box, number, fill, name } of items) {
-      const value = values[name];
-      fill.style.width = `${value}%`;
-      number.textContent = String(value);
-      const delta = previous ? value - previous[name] : 0;
-      if (delta) {
-        const pop = element('span', `stat-pop ${delta < 0 ? 'negative' : ''}`, `${delta > 0 ? '+' : '−'}${Math.abs(delta)} ${labelFor[name]}`);
-        pop.setAttribute('aria-hidden', 'true');
-        box.append(pop);
-        setTimeout(() => pop.remove(), 1100);
-      }
-    }
-  };
-  update(stats);
-  return { group, update };
 }
 
 export function settings(audio: AudioManager) {

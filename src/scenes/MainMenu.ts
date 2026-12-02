@@ -1,5 +1,6 @@
+import { newsTicker } from '../ui/NewsTicker';
 import { PresentationScene } from './PresentationScene';
-import { button, element, interfaceRoot, masthead, settings, settingsButton, ticker } from '../ui/Interface';
+import { button, element, interfaceRoot, masthead, settings, settingsButton } from '../ui/Interface';
 
 export class MainMenu extends PresentationScene {
   constructor() { super('MainMenu'); }
@@ -45,8 +46,7 @@ export class MainMenu extends PresentationScene {
     ornament.setAttribute('aria-hidden', 'true');
     plate.append(ornament, element('p', 'eyebrow', 'MISSION 01'), element('h2', '', mission?.title ?? 'The Last Wish'),
       element('p', 'plate-location', 'Rajnagar, Republic of Veradesh'));
-    const wire = ticker('');
-    const headline = wire.querySelector('.ticker-headline')!;
+    const wire = newsTicker();
     const plateMission = plate.querySelector('.eyebrow')!;
     const plateName = plate.querySelector('h2')!;
     const setPlate = () => {
@@ -54,12 +54,12 @@ export class MainMenu extends PresentationScene {
       plateMission.textContent = `MISSION ${String(index + 1).padStart(2, '0')}`;
       const active = this.engine.catalog[index];
       plateName.textContent = active?.title ?? '';
-      headline.textContent = active?.nodes.find(node => node.id === active.start)?.ticker ?? '';
+      wire.update(active?.nodes.find(node => node.id === active.start)?.ticker);
     };
     catalog.addEventListener('change', setPlate);
     setPlate();
 
-    screen.append(bar, main, plate, wire, dialog);
+    screen.append(bar, main, plate, wire.bar, dialog);
     root.append(screen);
   }
 }
