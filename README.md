@@ -1,8 +1,8 @@
 # The Reluctant Premier
 
-A Phaser 3 narrative strategy game set in the fictional Republic of Veradesh. You play Kabir Sanyal, an economist and principal advisor to Prime Minister Raghunath Devrani.
+A narrative strategy game set in the fictional Republic of Veradesh. You play Kabir Sanyal, an economist and principal advisor to Prime Minister Raghunath Devrani.
 
-This build delivers **Mission 1 · The Last Wish** in three acts. Saves at the Deathbed and Vultures checkpoints can continue. Act 3 ends with the oath and one of three outcomes.
+The default **Three.js edition** delivers Stage 1 of the conversion, the playable Hospital in **Mission 1 · The Last Wish**. It ends at the **Deathbed** checkpoint. The full three-act **Phaser 2D edition** remains available from the menu and at `/legacy.html`. Both editions use the same mission JSON, StoryEngine, and browser save slot. You can carry the Hospital checkpoint into the 2D campaign.
 
 ## Run locally
 
@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Open the URL that Vite prints. Use **New game** to begin and **Continue** to resume the current run. The game saves after each story step or choice in this browser. Starting another run prompts before replacing it.
+Open the URL that Vite prints. Use **New game** to begin and **Continue** to resume the current run. The game saves each story step and choice in this browser. The Hospital restores a spawn near the saved objective. Starting another run prompts before replacing the shared save.
 
 ## Build and preview
 
@@ -22,7 +22,7 @@ npm run build
 npm run preview
 ```
 
-Open the preview URL printed by Vite. The build runs the strict TypeScript check and writes the static site to `dist/`, including the game art and audio.
+Open the preview URL printed by Vite. The build runs the strict TypeScript check and writes the static site to `dist/`, including both HTML entry points and the game art and audio.
 
 ## Deploy to Netlify
 
@@ -34,19 +34,34 @@ For a manual deploy, run `npm ci` and `npm run build`, then upload the `dist` fo
 
 Save progress and volume preferences live in browser storage scoped to the current site origin. A local preview, a Netlify deploy preview, and the production domain each have their own saves.
 
-## Controls
+## Hospital controls
+
+| Action | Desktop | Touch |
+| --- | --- | --- |
+| Move | WASD | Left joystick |
+| Run | Hold Shift | Push the joystick to its edge |
+| Orbit camera | Drag the scene | Drag the scene |
+| Jump | Space | Jump |
+| Interact | E or click the object prompt | Interact or tap the prompt |
+| View objectives and stats | Tab or the Objectives button | Objectives button |
+| Reveal or advance dialogue | Click the prompt, or press Enter/Space outside a button | Tap the prompt |
+| Select a dialogue choice | Click or press its number key | Tap the choice |
+
+Use the objective marker and floor plan to find the private ward. You can open the door, speak to the nurse or Devrani, take the envelope, inspect the heart monitor, sit or stand at the bench, and answer Meera’s call. The graphics menu offers Low, Medium, and High. The 3D edition requires WebGL 2. Low disables shadows and post-processing. Medium enables bloom and a limited shadow light. High also enables depth of field during conversations.
+
+## 2D controls
 
 - Click the line or **Reveal line** to finish typing. Click **Continue** to advance. Space and Enter also work when focus is outside a control.
 - Choose a reply with the mouse, touch, or a number key. During a timed choice, the timer starts after the text is revealed and pauses in audio settings or when the tab is hidden.
 - **Auto** advances narration after a reading pause and stops at choices. **Skip typing** displays full lines immediately.
 - The gear opens independent music and sound effects sliders. The browser enables audio after interaction.
 
-## Act 2 mini-games
+## Act 2 mini-games in the 2D edition
 
 - **Evidence Hunt** gives you 60 seconds to inspect the study. Click or tap objects, or use Tab and Enter. After 30 seconds a hint highlights an unsearched document location. The deadline and recovered documents are saved as you play. Once you begin, the clock continues while you are away.
 - **The Leak** lets you select individual recovered documents or use **Vikram only** or **Select all**. Review the likely stat changes, then send your selection to Meera or continue without sending. Sending the full packet can build public support while reducing loyalty within the party. A draft selection is restored if you leave and return.
 
-## Act 3 · The Floor Count
+## Act 3 · The Floor Count in the 2D edition
 
 Open **Vote Math** and talk to all five faction leaders. Each accepted argument adds that bloc’s seats. The Jan Sabha has 543 seats and a majority requires 272. The five negotiable blocs total 313. Sudhakar’s 38 seats require a fitting argument, at least four recovered documents, and projected Integrity of at least 60 after concessions.
 
@@ -58,11 +73,21 @@ The ending uses the final Integrity and Influence scores, plus private concessio
 
 | Directory | Contents |
 | --- | --- |
+| `src/engine/` | Three.js rendering, asset loading, input, camera and Cannon physics |
+| `src/world/` | Hospital layout, collision geometry, props and interaction targets |
+| `src/entities/` | Player movement and humanoid playback, including procedural fallback rigs |
+| `src/main3d.ts` | Hospital entry point and mapping from saved story beats to world objectives |
 | `src/scenes/` | Phaser boot, loading, menu, story, ending and mission summary scenes |
 | `src/systems/` | StoryEngine, audio, cinematic stage and generated texture fallbacks |
 | `src/ui/` | Responsive, keyboard-accessible controls and styling over the Phaser stage |
 | `src/story/` | Mission JSON, data contracts and mission discovery |
 | `src/minigames/` | Scene registry, Evidence Hunt, The Leak, Vote Math, and their gameplay rules |
+
+## Add a 3D level
+
+1. Add a level module in `src/world/` using `Hospital.ts` as the reference. Keep visible props and their Cannon collision shapes aligned. Define the spawn and interaction anchors as world coordinates.
+2. Route the mission’s saved node IDs to that level and its objective targets. Open dialogue through the shared StoryEngine and keep published node IDs stable so saves resume. The 3D entry currently routes Mission 1 Act 1. The 2D edition discovers mission JSON automatically.
+3. Declare optional models and assets in `src/assets.manifest.ts`. Add the files under `public/models/` or `public/assets/` so Vite copies them with the static build.
 
 ## Add a mission or continue an act
 
@@ -74,7 +99,21 @@ A checkpoint can link to the next act with `checkpoint.next`. Keep checkpoint ID
 
 Act 2 records `evidenceCount` and `evidenceIds`, plus `leakMode` (`focused`, `full`, `selective`, or `withheld`), `leakCount`, `leakEvidenceIds`, `leakBacklash`, and `madhaviDeal` (`accept`, `decline`, or `playAlong`). Document IDs are stored as comma-separated strings. Vote Math uses `evidenceCount` and projected Integrity for Sudhakar. It records `floorSeats`, `floorBackers`, `floorConcessions`, `sudhakarBacked`, and `premierEnding` when the count is filed.
 
-## Asset list
+## Hospital asset manifest
+
+| File | Location and source |
+| --- | --- |
+| `kabir.glb` | Optional humanoid from Mixamo or Quaternius under `public/models/` |
+| `devrani.glb`, `nurse.glb` | Optional humanoids from Quaternius under `public/models/` |
+| `hospital-bed.glb` | Optional furniture mesh from Kenney or a custom model under `public/models/` |
+| `kabir-idle.glb`, `kabir-walk.glb`, `kabir-run.glb` | Optional Mixamo-style in-place clips exported to GLB under `public/models/` |
+| `hospital-marble.webp` | Optional Poly Haven stone texture converted to WebP under `public/assets/` |
+| `sfx-hospital-step.ogg`, `sfx-monitor-beep.ogg` | Bundled original cues under `public/assets/` |
+| `music-deathbed.ogg`, `sfx-flatline.ogg` | Bundled ambience and flatline under `public/assets/` |
+
+Use self-contained GLB files with humanoids upright and facing +Z. Export separate animation clips with bone names that match Kabir’s rig. Embedded clips named for idle, walk, or run work too. Match the replacement bed to the procedural bed’s world footprint of approximately 1.5 × 3 meters, with its mattress 0.8 meters above the floor. The Hospital includes procedural character, furniture, and material fallbacks.
+
+## 2D asset list
 
 Place the following files in `public/assets/`. The loader uses `src/assets.manifest.ts` as its source of filenames and keys. Portraits should use transparent WebP with the figure anchored near the bottom center. Missing images are drawn at runtime and missing audio plays silently.
 

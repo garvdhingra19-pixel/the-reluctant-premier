@@ -1,0 +1,151 @@
+.three-app { --edge: clamp(18px, 4.4vw, 76px); isolation: isolate; }
+.three-app #stage canvas { width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.three-app #stage canvas:active { cursor: grabbing; }
+.three-app #interface { pointer-events: none; }
+.three-app :is(button, select, a, .joystick) { pointer-events: auto; }
+.three-app .hospital-menu, .three-app .hospital-hud, .three-app .hospital-sheet { position: absolute; inset: 0; }
+.hospital-menu, .hospital-hud, .hospital-sheet { display: none; }
+[data-view="menu"] .hospital-menu,
+:is([data-view="play"], [data-view="objectives"], [data-view="dialogue"]) .hospital-hud,
+:is([data-view="objectives"], [data-view="complete"]) .hospital-sheet { display: block; }
+.hospital-menu {
+  background: linear-gradient(90deg, #041815ee 2%, #071b17c8 26%, #071b1748 54%, #07151400 79%),
+    linear-gradient(0deg, #031310da, transparent 38%);
+}
+.hospital-menubar { margin-inline: var(--edge); }
+.hospital-intro {
+  position: absolute;
+  width: min(665px, calc(100% - var(--edge) * 2));
+  top: 50%;
+  left: var(--edge);
+  transform: translateY(-46%);
+}
+.hospital-intro > .eyebrow { display: flex; align-items: center; gap: 12px; }
+.hospital-intro > .eyebrow::before { content: ''; width: 24px; border-top: 1px solid var(--gold); }
+.hospital-title {
+  margin: clamp(13px, 2.6vh, 29px) 0;
+  font: 500 clamp(4.15rem, min(10vw, 13vh), 8.8rem)/.78 var(--serif);
+  letter-spacing: -.052em;
+  text-shadow: 0 8px 38px #020e0a97;
+}
+.hospital-title span, .hospital-title em { display: block; }
+.hospital-title em { font-weight: 500; color: var(--gold); }
+.hospital-intro-copy { max-width: 335px; color: #e4decd; font-size: clamp(.87rem, 1.5vw, 1.06rem); line-height: 1.55; }
+.hospital-menu-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: clamp(15px, 3vh, 28px); }
+.hospital-link {
+  padding: 8px 11px; color: var(--gold); text-decoration: none; font-size: .84rem;
+  border: 1px solid var(--line); background: #0c221fc9;
+}
+.hospital-link:hover, .hospital-link:focus-visible { border-color: var(--gold); color: var(--ink); }
+.hospital-settings {
+  position: absolute; bottom: clamp(14px, 3.2vh, 35px); left: var(--edge);
+  display: flex; align-items: center; gap: 8px;
+}
+.hospital-settings label { color: #e1d4b9; font: .76rem var(--mono); }
+.hospital-settings select {
+  margin-left: 9px; padding: 5px 8px; color: var(--ink); background: #102421;
+  border: 1px solid var(--line); border-radius: 3px;
+}
+.hospital-hud { background: linear-gradient(180deg, #061a17cf, transparent 24%, transparent 76%, #08171694), radial-gradient(ellipse, transparent 52%, #05221858); }
+.hospital-hud .masthead { margin-inline: var(--edge); height: clamp(52px, 10vh, 83px); }
+.hospital-hud .masthead .stats { width: min(662px, 69%); }
+.hospital-tools { display: flex; gap: 6px; }
+.hospital-task {
+  position: absolute; top: clamp(70px, 13vh, 111px); left: var(--edge); width: min(315px, 43%);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 10px;
+  align-items: baseline; padding: 12px 15px; border: 1px solid var(--line);
+  border-left: 2px solid var(--gold); background: linear-gradient(130deg, #142f2af2, #0b211ce5);
+}
+.hospital-task .eyebrow { grid-column: 1/-1; font-size: .64rem; }
+.hospital-objective { color: var(--ink); font: 500 clamp(1.1rem, 2.2vw, 1.63rem)/1.1 var(--serif); }
+.hospital-distance { color: var(--gold); font: .71rem var(--mono); white-space: nowrap; }
+.hospital-map {
+  position: absolute; right: var(--edge); bottom: clamp(56px, 9vh, 90px);
+  width: clamp(83px, 11vw, 132px); height: auto; border: 1px solid var(--line); border-radius: 2px;
+}
+.hospital-compass {
+  position: absolute; top: clamp(67px, 11vh, 100px); left: 50%; transform: translateX(-50%);
+  color: var(--gold); white-space: pre; opacity: .85; font: 500 1rem var(--mono);
+  padding: 0 9px 7px; border-bottom: 1px solid var(--line);
+}
+.hospital-compass::after { content: ''; position: absolute; bottom: -2px; left: calc(50% + var(--bearing, 0px)); width: 4px; height: 4px; background: var(--gold); transform: rotate(45deg); }
+.hospital-prompt {
+  position: absolute; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 9px;
+  min-height: 35px; max-width: 230px; padding: 5px 11px; color: var(--ink);
+  background: #0b1e1aed; border: 1px solid #ddba7abf; border-radius: 4px; font-size: .84rem;
+  box-shadow: 0 5px 24px #09110d80;
+}
+.hospital-prompt kbd { color: #17211a; background: var(--gold); padding: 3px 6px; border-radius: 2px; font: 650 .76rem var(--mono); }
+.hospital-hud .ticker { position: absolute; inset: auto 0 0; min-height: 38px; }
+.hospital-dialogue {
+  position: absolute; bottom: max(54px, 8vh); left: var(--edge); width: min(700px, calc(100% - var(--edge) * 2));
+  max-height: calc(100% - 126px); overflow: auto; pointer-events: auto; padding: clamp(13px, 2.2vw, 28px);
+  background: linear-gradient(135deg, #17322cf7, #071b17f8); color: var(--ink);
+  border: 1px solid var(--line); border-left: 2px solid var(--gold); box-shadow: 0 17px 55px #030f0cb8;
+}
+.hospital-speaker { color: var(--gold); font: 500 clamp(1.65rem, 3.7vw, 3rem)/1 var(--serif); }
+.hospital-speaker:focus { outline: none; }
+.hospital-line { margin: 10px 0 14px; min-height: 1.6em; font-size: clamp(.95rem, 1.5vw, 1.14rem); line-height: 1.5; cursor: pointer; }
+.hospital-options { display: grid; gap: 6px; }
+.hospital-timer { color: var(--gold); font: .77rem var(--mono); margin-top: 8px; }
+.hospital-sheet { background: #031610af; }
+.hospital-sheet-card {
+  position: absolute; left: var(--edge); top: 50%; transform: translateY(-50%);
+  width: min(625px, calc(100% - var(--edge) * 2)); max-height: 90%; overflow: auto; pointer-events: auto;
+  padding: clamp(17px, 3vw, 39px); background: #102622f5; border: 1px solid var(--line);
+}
+.hospital-sheet-card h2 { color: var(--gold); font: 500 clamp(2.5rem, 6vw, 4.7rem)/1 var(--serif); }
+.hospital-sheet-card h2:focus { outline: none; }
+.hospital-sheet-card > .button { margin-top: 12px; }
+.hospital-sheet-copy { margin: 11px 0 15px; line-height: 1.45; }
+.hospital-touch { display: none; }
+.hospital-loading { color: var(--ink); text-align: center; }
+.hospital-loading h1 { font-family: var(--serif); font-size: clamp(2rem, 6vw, 4.2rem); }
+@media (pointer: coarse) {
+  [data-view="play"] .hospital-touch { display: block; }
+  .joystick {
+    position: absolute; bottom: 63px; left: var(--edge); width: 100px; height: 100px; touch-action: none;
+    display: grid; place-items: center; background: #08241eb5; border: 1px solid #d2af7592; border-radius: 50%;
+  }
+  .joystick span {
+    width: 36px; height: 36px; border-radius: 50%; display: block; background: #d7b883c4;
+    transform: translate(var(--stick-x, 0), var(--stick-y, 0)); pointer-events: none;
+  }
+  .hospital-touch button {
+    position: absolute; border: 1px solid #d2af75c7; border-radius: 5px; padding: 0 11px; min-width: 55px; min-height: 43px;
+    color: var(--ink); background: #102822e9; touch-action: manipulation;
+  }
+  .touch-action { bottom: 63px; right: var(--edge); }
+  .touch-jump { bottom: 63px; right: calc(var(--edge) + 86px); }
+  .hospital-map { bottom: 115px; }
+  .hospital-prompt kbd { display: none; }
+}
+@media (max-width: 920px) {
+  .hospital-hud .brand-name { display: none; }
+  .hospital-hud .masthead .stats { width: auto; flex: 1; }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .hospital-title { font-size: clamp(3.65rem, 15.5vw, 6rem); }
+  .hospital-hud .masthead { flex-wrap: wrap; height: 96px; row-gap: 4px; }
+  .hospital-hud .masthead .stats { order: 3; flex-basis: 100%; }
+  .hospital-task { top: 111px; width: min(268px, 73%); }
+  .hospital-compass { left: auto; right: var(--edge); top: 112px; transform: none; padding-inline: 0; }
+  .hospital-dialogue { bottom: 55px; }
+  .hospital-hud .ticker { padding-inline: var(--edge); }
+  .hospital-hud .ticker-copy { padding-left: 9px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .hospital-title { font-size: clamp(2.65rem, 13vh, 4.4rem); margin-block: 12px; }
+  .hospital-intro { transform: translateY(-47%); }
+  .hospital-intro-copy { max-width: 275px; }
+  .hospital-task { top: 57px; padding: 6px 9px; }
+  .hospital-compass { top: 57px; }
+  .hospital-hud .masthead { height: 46px; }
+  .hospital-hud .ticker { min-height: 33px; }
+  .hospital-map { bottom: 47px; width: 75px; }
+  .hospital-dialogue { bottom: 42px; max-height: calc(100% - 95px); }
+  .hospital-line { margin: 6px 0 9px; }
+  .hospital-touch .joystick { bottom: 48px; width: 80px; height: 80px; }
+  .hospital-touch button { bottom: 43px; }
+  .hospital-hud:has(.hospital-touch) .hospital-map { bottom: 92px; }
+}

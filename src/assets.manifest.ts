@@ -41,3 +41,29 @@ export const cues = [
   { key: 'choice', file: 'sfx-choice.ogg' },
   { key: 'flatline', file: 'sfx-flatline.ogg' }
 ];
+
+// Optional 3D replacements. Models and clips live in public/models; art and audio in public/assets.
+export const assets3d = {
+  models: {
+    kabir: { file: 'kabir.glb', source: 'Mixamo humanoid library or Quaternius characters' },
+    devrani: { file: 'devrani.glb', source: 'Quaternius character library' },
+    nurse: { file: 'nurse.glb', source: 'Quaternius character library' },
+    bed: { file: 'hospital-bed.glb', source: 'Kenney furniture or a custom hospital bed' }
+  },
+  animations: {
+    idle: { file: 'kabir-idle.glb', source: 'Mixamo breathing idle' },
+    walk: { file: 'kabir-walk.glb', source: 'Mixamo in-place walking' },
+    run: { file: 'kabir-run.glb', source: 'Mixamo in-place running' }
+  },
+  textures: {
+    marble: { file: 'hospital-marble.webp', source: 'Poly Haven marble or polished stone, converted to WebP' }
+  },
+  audio: {
+    room: { file: 'music-deathbed.ogg', source: 'Bundled original ambience' },
+    flatline: { file: 'sfx-flatline.ogg', source: 'Bundled original cue' },
+    step: { file: 'sfx-hospital-step.ogg', source: 'Bundled original cue' },
+    beep: { file: 'sfx-monitor-beep.ogg', source: 'Bundled original cue' }
+  }
+} as const;
+
+export const modelURL = (file: string) => `${import.meta.env.BASE_URL}models/${file}`;
